@@ -100,10 +100,10 @@
       text-align: right;
       background: linear-gradient(135deg, #065f46, #047857);
       color: #ffffff;
-      padding: 7px 16px;
+      padding: 9px 16px 8px;
       border-radius: 8px;
       border-bottom: 3px solid #d4af37;
-      min-width: 195px;
+      min-width: 205px;
     }
 
     .paper-period-box .lbl {
@@ -112,12 +112,15 @@
       letter-spacing: 1px;
       color: #fde68a;
       font-weight: 700;
+      line-height: 1.3;
     }
 
     .paper-period-box .val {
       font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.3px;
+      color: #ffffff;
+      line-height: 1.3;
     }
 
     .paper-grid {
@@ -136,7 +139,7 @@
 
     table.jadwal-table th {
       background: #065f46;
-      color: #ffffff;
+      color: #ffffff !important;
       font-weight: 700;
       padding: 6px 5px;
       border: 1px solid #064e3b;
@@ -153,6 +156,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      color: #111827 !important;
     }
 
     table.jadwal-table tbody tr:nth-child(even) {
@@ -174,18 +178,61 @@
     }
 
     table.jadwal-table tr.row-empty td {
-      color: #cbd5e1;
+      color: #94a3b8 !important;
       background: #fafafa !important;
     }
 
-    .col-no { width: 32px; text-align: center; font-weight: 700; color: #374151; }
-    .col-tgl { width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
-    .col-hari { width: 64px; text-align: center; font-weight: 600; }
-    .col-nama { text-align: left; font-weight: 600; color: #111827; }
-    .col-blok { width: 72px; text-align: center; font-weight: 700; color: #065f46; }
+    /* Explicit column widths & crisp dark text colors */
+    .col-no { width: 30px; text-align: center; }
+    .col-tgl { width: 88px; text-align: center; }
+    .col-hari { width: 64px; text-align: center; }
+    .col-nama { text-align: left; }
+    .col-blok { width: 72px; text-align: center; }
 
-    .hari-minggu { color: #b91c1c; font-weight: 800; }
-    .hari-sabtu { color: #92400e; font-weight: 700; }
+    table.jadwal-table td.col-no {
+      width: 30px;
+      text-align: center;
+      font-weight: 700;
+      color: #374151 !important;
+    }
+
+    table.jadwal-table td.col-tgl {
+      width: 88px;
+      text-align: center;
+      font-weight: 600;
+      color: #111827 !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.jadwal-table td.col-hari {
+      width: 64px;
+      text-align: center;
+      font-weight: 600;
+      color: #1f2937 !important;
+    }
+
+    table.jadwal-table td.hari-sabtu {
+      color: #92400e !important;
+      font-weight: 700;
+    }
+
+    table.jadwal-table td.hari-minggu {
+      color: #b91c1c !important;
+      font-weight: 800;
+    }
+
+    table.jadwal-table td.col-nama {
+      text-align: left;
+      font-weight: 600;
+      color: #111827 !important;
+    }
+
+    table.jadwal-table td.col-blok {
+      width: 72px;
+      text-align: center;
+      font-weight: 700;
+      color: #065f46 !important;
+    }
 
     .paper-notes {
       margin-top: 12px;
@@ -233,6 +280,7 @@
       top: 0;
       width: 1120px;
       background: #ffffff;
+      color: #111827;
       padding: 20px;
       z-index: -1;
     }
@@ -240,7 +288,7 @@
     /* Print Styling (A4 Landscape) */
     @media print {
       @page { size: A4 landscape; margin: 8mm; }
-      body { background: #ffffff !important; padding: 0 !important; }
+      body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
       .no-print, #hdExportStage, #toast, .modal-backdrop {
         display: none !important;
       }
@@ -932,7 +980,7 @@ SOFTWARE.</pre>
       }
       const data = generateMonthlySchedule(currentYear, currentMonth);
       const stage = document.getElementById('hdExportStage');
-      stage.innerHTML = `<div class="schedule-paper" style="width:1080px;box-shadow:none;border-radius:0;">${buildPaperHTML(data)}</div>`;
+      stage.innerHTML = `<div class="schedule-paper" style="width:1080px;box-shadow:none;border-radius:0;color:#111827;background:#ffffff;">${buildPaperHTML(data)}</div>`;
       const target = stage.firstElementChild;
 
       await document.fonts.ready;
