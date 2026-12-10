@@ -1,0 +1,1355 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Jadwal Konsumsi Ronda RW 63 — Otomatis</title>
+  <meta name="description" content="Aplikasi Jadwal Konsumsi Ronda RW 63 Perum Candi Gebang Permai otomatis dengan penyesuaian tahun kabisat, ekspor JPG & PDF HD langsung dari HP." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #071410;
+      --bg-card: #0d211a;
+      --border: rgba(212, 175, 55, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --emerald: #10b981;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --text-main: #ecfdf5;
+      --text-muted: #9cb8ad;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(212, 175, 55, 0.12), transparent 38%),
+        var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Animated Pulsing Green Dot */
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+      animation: pulse-green 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-green {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* ======================================================
+       PRINTABLE / EXPORTABLE SCHEDULE PAPER (A4 LANDSCAPE)
+       ====================================================== */
+    .schedule-paper {
+      width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 10px;
+      padding: 22px 26px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-top: 6px solid #065f46;
+      position: relative;
+    }
+
+    .paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.5px solid #065f46;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      gap: 16px;
+    }
+
+    .paper-title-wrap h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #064e3b;
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+    }
+
+    .paper-title-wrap .paper-sub {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .paper-period-box {
+      text-align: right;
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #ffffff;
+      padding: 7px 16px;
+      border-radius: 8px;
+      border-bottom: 3px solid #d4af37;
+      min-width: 195px;
+    }
+
+    .paper-period-box .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .paper-period-box .val {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .paper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    table.jadwal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      table-layout: fixed;
+    }
+
+    table.jadwal-table th {
+      background: #065f46;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6px 5px;
+      border: 1px solid #064e3b;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.2px;
+    }
+
+    table.jadwal-table td {
+      padding: 4.5px 6px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+      line-height: 1.28;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    table.jadwal-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    table.jadwal-table tr.row-weekend {
+      background: #fef9c3 !important;
+    }
+
+    table.jadwal-table tr.row-special31 {
+      background: #ecfdf5 !important;
+      font-weight: 700;
+    }
+
+    table.jadwal-table tr.row-leap29 {
+      background: #fef3c7 !important;
+      font-weight: 700;
+    }
+
+    table.jadwal-table tr.row-empty td {
+      color: #cbd5e1;
+      background: #fafafa !important;
+    }
+
+    .col-no { width: 32px; text-align: center; font-weight: 700; color: #374151; }
+    .col-tgl { width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
+    .col-hari { width: 64px; text-align: center; font-weight: 600; }
+    .col-nama { text-align: left; font-weight: 600; color: #111827; }
+    .col-blok { width: 72px; text-align: center; font-weight: 700; color: #065f46; }
+
+    .hari-minggu { color: #b91c1c; font-weight: 800; }
+    .hari-sabtu { color: #92400e; font-weight: 700; }
+
+    .paper-notes {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #d4af37;
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+
+    .paper-notes-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #065f46;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .paper-notes ul {
+      list-style: none;
+      display: grid;
+      gap: 2.5px;
+    }
+
+    .paper-notes li {
+      font-size: 10.6px;
+      color: #1f2937;
+      line-height: 1.35;
+    }
+
+    .paper-footer {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.8px;
+      color: #6b7280;
+    }
+
+    /* Hidden HD Render Stage for crisp JPG/PDF export from HP */
+    #hdExportStage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 1120px;
+      background: #ffffff;
+      padding: 20px;
+      z-index: -1;
+    }
+
+    /* Print Styling (A4 Landscape) */
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .no-print, #hdExportStage, #toast, .modal-backdrop {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .schedule-paper {
+        width: 100% !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 8px 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-12 antialiased">
+  <div class="max-w-[1180px] mx-auto p-3 sm:p-4">
+
+    <!-- HEADER -->
+    <header class="no-print bg-gradient-to-br from-[#0d211a]/95 to-[#06281d]/95 border border-[#d4af37]/30 rounded-2xl p-4 sm:p-5 mb-4 shadow-2xl flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-extrabold text-[#f3d778] tracking-wide leading-tight">
+          Jadwal Konsumsi Ronda RW 63
+        </h1>
+        <p class="text-xs sm:text-sm text-[#9cb8ad] mt-1">
+          Perum Candi Gebang Permai &bull; Rotasi 3 Bulanan &bull; Otomatis Tahun Kabisat
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-2 bg-[#061a13]/90 border border-emerald-500/40 px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-100">
+          <span class="pulse-dot"></span>
+          developer : fatur62
+        </span>
+        <button id="btnOpenEditor" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#d4af37]/10 hover:bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f3d778] transition active:scale-95">
+          &#9998; Kelola Data
+        </button>
+        <button id="btnOpenReadme" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 transition active:scale-95">
+          &#128214; Baca Saya
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTROL PANEL -->
+    <section class="no-print bg-[#0d211a] border border-[#d4af37]/25 rounded-2xl p-4 mb-4 space-y-3.5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Period Picker -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPrevMonth" type="button" title="Bulan Sebelumnya" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 font-bold text-sm transition active:scale-95">&#9664;</button>
+          <select id="selectMonth" aria-label="Pilih Bulan" class="bg-[#081812] border border-[#d4af37]/40 text-emerald-50 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-400">
+            <option value="0">Januari</option>
+            <option value="1">Februari</option>
+            <option value="2">Maret</option>
+            <option value="3">April</option>
+            <option value="4">Mei</option>
+            <option value="5">Juni</option>
+            <option value="6">Juli</option>
+            <option value="7">Agustus</option>
+            <option value="8">September</option>
+            <option value="9">Oktober</option>
+            <option value="10">November</option>
+            <option value="11">Desember</option>
+          </select>
+          <input type="number" id="inputYear" min="2020" max="2099" aria-label="Pilih Tahun" class="w-24 text-center bg-[#081812] border border-[#d4af37]/40 text-emerald-50 rounded-xl px-2 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-400" />
+          <button id="btnNextMonth" type="button" title="Bulan Berikutnya" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 font-bold text-sm transition active:scale-95">&#9654;</button>
+          <button id="btnThisMonth" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#d4af37]/10 hover:bg-[#d4af37]/20 border border-[#d4af37]/35 text-[#f3d778] transition active:scale-95">Bulan Ini</button>
+          <button id="btnNextMonthQuick" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#d4af37]/10 hover:bg-[#d4af37]/20 border border-[#d4af37]/35 text-[#f3d778] transition active:scale-95">Bulan Depan</button>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+          <button id="btnDownloadJpg" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#d4af37] to-[#b88f1e] text-[#081510] shadow-lg shadow-[#d4af37]/20 hover:brightness-110 transition active:scale-95 disabled:opacity-50">
+            &#128247; Simpan JPG
+          </button>
+          <button id="btnDownloadPdf" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-[#04150f] shadow-lg shadow-emerald-500/20 hover:brightness-110 transition active:scale-95 disabled:opacity-50">
+            &#128196; Simpan PDF
+          </button>
+          <button id="btnShareWaImg" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#25d366] to-[#128c7e] text-white shadow-lg shadow-green-500/20 hover:brightness-110 transition active:scale-95 disabled:opacity-50">
+            &#128228; Share JPG ke GWA
+          </button>
+          <button id="btnShareWaText" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 transition active:scale-95">
+            &#128172; Teks WA
+          </button>
+          <button id="btnPrint" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 transition active:scale-95">
+            &#128424; Cetak
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Resident Schedule (1 Year) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="searchInput" placeholder="&#128269; Cari nama warga atau blok (misal: Sukamto / CC-18) untuk cek jadwal setahun..." class="flex-1 min-w-[220px] bg-[#081812] border border-[#d4af37]/30 text-emerald-50 placeholder-[#9cb8ad]/60 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        <button id="btnClearSearch" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 transition">
+          Reset Cari
+        </button>
+      </div>
+      <div id="searchResults" class="hidden bg-[#081812] border border-emerald-500/35 rounded-xl p-3 text-sm space-y-2"></div>
+
+      <!-- Status Pills -->
+      <div id="statusStrip" class="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10 text-xs"></div>
+    </section>
+
+    <!-- PREVIEW SHEET -->
+    <section class="print-container bg-white/[0.03] border border-[#d4af37]/25 rounded-2xl p-3 sm:p-4 overflow-x-auto">
+      <div class="no-print flex flex-wrap justify-between items-center gap-2 text-xs text-[#9cb8ad] mb-3">
+        <span>&#128161; Di layar HP bisa digeser kanan/kiri untuk pratinjau. Hasil <strong class="text-emerald-100">Simpan JPG &amp; PDF</strong> otomatis diekspor dalam format <strong class="text-emerald-100">A4 Landscape HD</strong>.</span>
+        <span id="customDataTag" class="text-[#f3d778] font-semibold"></span>
+      </div>
+      <div id="schedulePaper" class="schedule-paper"></div>
+    </section>
+  </div>
+
+  <!-- Hidden fixed-width HD export stage -->
+  <div id="hdExportStage" aria-hidden="true"></div>
+
+  <!-- MODAL: KELOLA DATA WARGA & TATA TERTIB -->
+  <div id="editorModal" class="modal-backdrop fixed inset-0 bg-[#020a07]/80 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="bg-[#0d211a] border border-[#d4af37]/35 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-[#061e16] border-b border-[#d4af37]/25 flex justify-between items-center gap-3">
+        <h3 class="text-[#f3d778] font-bold text-base sm:text-lg">&#9998; Kelola Data Warga &amp; Tata Tertib (90 Slot Master)</h3>
+        <button data-close="editorModal" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-xs sm:text-sm text-emerald-100 leading-relaxed">
+          Perubahan disimpan langsung di perangkat ini (<code class="text-[#f3d778]">localStorage</code>). Untuk menjadikan permanen di GitHub Pages semua perangkat, buka tab <strong>Backup / GitHub</strong> lalu klik <strong>Salin Kode DEFAULT_CONFIG</strong>.
+        </div>
+
+        <div id="editorTabs" class="flex flex-wrap gap-1.5">
+          <button class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition" data-tab="c1" type="button">Siklus 1 (Jan/Apr/Jul/Okt)</button>
+          <button class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition" data-tab="c2" type="button">Siklus 2 (Feb/Mei/Agu/Nov)</button>
+          <button class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition" data-tab="c3" type="button">Siklus 3 (Mar/Jun/Sep/Des)</button>
+          <button class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition" data-tab="meta" type="button">Tgl 31, Judul &amp; Tata Tertib</button>
+          <button class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition" data-tab="backup" type="button">Backup / GitHub</button>
+        </div>
+
+        <div id="editorContent"></div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#061e16]/80 border-t border-white/10 flex flex-wrap justify-end gap-2">
+        <button id="btnResetDefault" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 transition">
+          Reset Data Awal
+        </button>
+        <button data-close="editorModal" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-50 transition">
+          Tutup
+        </button>
+        <button id="btnSaveEditor" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-[#04150f] hover:brightness-110 transition">
+          &#128190; Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACA SAYA & MIT LICENSE -->
+  <div id="readmeModal" class="modal-backdrop fixed inset-0 bg-[#020a07]/80 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="bg-[#0d211a] border border-[#d4af37]/35 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-[#061e16] border-b border-[#d4af37]/25 flex justify-between items-center gap-3">
+        <h3 class="text-[#f3d778] font-bold text-base sm:text-lg">&#128214; Baca Saya — Panduan &amp; Rumus Jadwal RW 63</h3>
+        <button data-close="readmeModal" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-emerald-50/90 leading-relaxed">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 space-y-2">
+          <div class="font-bold text-[#f3d778]">Rumus Rotasi Otomatis (Siklus Kuartalan 3 Bulanan):</div>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li><strong>Siklus 1 (Jan, Apr, Jul, Okt):</strong> Tanggal 1–30.</li>
+            <li><strong>Siklus 2 (Feb, Mei, Agu, Nov):</strong> Tanggal 1–30.</li>
+            <li><strong>Siklus 3 (Mar, Jun, Sep, Des):</strong> Tanggal 1–30.</li>
+            <li><strong>Tahun Kabisat Otomatis:</strong> Tahun biasa Februari berhenti di tanggal 28. Saat <strong>Tahun Kabisat</strong> (2024, 2028, 2032, dst.), Februari otomatis 29 hari dan tanggal <strong>29 Februari</strong> otomatis diisi slot ke-29 Siklus 2 yaitu <strong>Bp. Sukamto (CC-18)</strong> — sehingga beliau genap mendapat <strong>4 kali</strong> jatah setahun (29 Feb, 29 Mei, 29 Agu, 29 Nov).</li>
+            <li><strong>Khusus Tanggal 31 (Anti-Bocor):</strong> Hanya muncul di bulan 31 hari dengan pengisi <strong>Bendahara RW/Donatur (RW63)</strong>. Tidak lagi bocor menarik tanggal 1 bulan berikutnya.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-bold text-[#f3d778] mb-1">Cara Cepat Share ke Grup WhatsApp (dari HP):</div>
+          <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-[#9cb8ad]">
+            <li>Pilih bulan &amp; tahun (atau klik tombol <strong>Bulan Depan</strong>).</li>
+            <li>Klik <strong>Share JPG ke GWA</strong> (di Chrome Android langsung muncul menu pilih Grup WhatsApp beserta file gambarnya), atau klik <strong>Simpan JPG</strong> / <strong>Simpan PDF</strong>.</li>
+            <li>Gunakan <strong>Kelola Data</strong> jika sewaktu-waktu ada pembaruan nama warga atau tata tertib.</li>
+          </ol>
+        </div>
+
+        <div>
+          <div class="font-bold text-[#f3d778] mb-1.5">Lisensi (MIT License):</div>
+          <pre class="bg-[#071510] border border-white/10 rounded-xl p-3 text-[11px] text-[#9cb8ad] whitespace-pre-wrap font-mono">MIT License
+
+Copyright (c) 2026 fatur62 (RW 63 Perum Candi Gebang Permai)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-[#061e16]/80 border-t border-white/10 flex justify-end">
+        <button data-close="readmeModal" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-[#d4af37] to-[#b88f1e] text-[#081510] hover:brightness-110 transition">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none bg-[#064e3b] text-emerald-50 border border-[#d4af37] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 z-[2000] text-center max-w-[92vw]"></div>
+
+  <script>
+    // =========================================================================
+    // MASTER DATA DEFAULT (90 SLOT SIKLUS 3 BULANAN + SLOT TGL 31)
+    // Sumber: RW 63 Perum Candi Gebang Permai
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      "judul": "JADWAL KONSUMSI RONDA RW 63",
+      "subjudul": "Perum Candi Gebang Permai, Wedomartani, Ngemplak, Sleman",
+      "slot31": {
+        "blok": "RW63",
+        "nama": "Bendahara RW/Donatur"
+      },
+      "catatan": [
+        "1. Konsumsi tidak diambil oleh petugas ronda, karena jadwal jatah konsumsi sama dengan jadwal ronda.",
+        "2. Konsumsi ronda dibawa dan/atau diantar ke pos ronda atau ke koordinator ronda (khusus warga yang karena alasan tertentu tidak ronda).",
+        "3. Ronda dimulai jam 21.00 - 23.00 WIB.",
+        "4. Kewajiban petugas ronda mengelilingi wilayah RW 63, mengambil jimpitan, menghitung, menulis di papan dan menyerahkan ke Bendahara 1, serta menutup portal jalan utama pada jam 22.00 WIB.",
+        "5. Rumah status \"cost\" jika yang bersangkutan tidak berada di tempat, maka koordinator ronda segera menyediakan konsumsi (dana minta ke Bendahara 2)."
+      ],
+      "cycles": {
+        "1": [
+          { "blok": "DD-10", "nama": "Bp. Anggit Dwi Hartanto" },
+          { "blok": "BB-3", "nama": "Bp. H. Moch. Rofik" },
+          { "blok": "EE-14", "nama": "Kel. Ibu Slamet Yatmoko" },
+          { "blok": "EE-12A", "nama": "Ibu Y. Yusrina Ratna Dewi" },
+          { "blok": "GG-1", "nama": "Bp. Nova Herlambang" },
+          { "blok": "DD-5", "nama": "Bp. Hilmi Asrofie" },
+          { "blok": "AA-11", "nama": "Bp. Yerimias Deling Walubun" },
+          { "blok": "CC-11", "nama": "Bp. Demitrius Vembri Turanto" },
+          { "blok": "CC-12", "nama": "Bp. Richie Magnahati" },
+          { "blok": "BB-12A", "nama": "Bp. Bejo Santoso" },
+          { "blok": "DD-9", "nama": "Bp. Lambang Triyono" },
+          { "blok": "BB-4", "nama": "Bp. Haryono Subiyakto" },
+          { "blok": "DD-22", "nama": "Klg. Ibu Yosef Soemarsono" },
+          { "blok": "FF-18/19", "nama": "Bp. Rio Kurnia Fortian" },
+          { "blok": "FF-12", "nama": "Kel. Bu Jamal" },
+          { "blok": "EE-18", "nama": "Bp. H. Herry Surwantiyo" },
+          { "blok": "AA-12", "nama": "Bp. H. Heru Musadaq" },
+          { "blok": "GG-3", "nama": "Bp. Ahwy Oktra Diksa" },
+          { "blok": "AA-9", "nama": "Bp. Gunawan" },
+          { "blok": "GG-7", "nama": "Bp. A. Supratiknyo" },
+          { "blok": "FF-4", "nama": "Ibu. Tini" },
+          { "blok": "BB-7B", "nama": "Bp. Slamet Kriswandi" },
+          { "blok": "FF-6", "nama": "Bp. Arif Lukman Susanto" },
+          { "blok": "FF-2", "nama": "Bp. H. Erik Edy Kartono" },
+          { "blok": "FF-15", "nama": "Bp. Davit" },
+          { "blok": "EE-16", "nama": "Bp. H. Nurhasan Ismail" },
+          { "blok": "BB-16", "nama": "Bp. Handjojo" },
+          { "blok": "CC-5", "nama": "Ibu Rini Sumarsono" },
+          { "blok": "GG-5", "nama": "Bp. Ibnu Afwan" },
+          { "blok": "GG-15", "nama": "Bp. Suryo Rubiyakto" }
+        ],
+        "2": [
+          { "blok": "DD-7", "nama": "Sdr. Adit bin Nur Hasan Ismail" },
+          { "blok": "BB-7C", "nama": "Bp. H. Agus Kadarisman" },
+          { "blok": "GG-14", "nama": "Bp. Anang Edi Purnawan" },
+          { "blok": "EE-12A", "nama": "Kelg. Ibu Yusrina R.D." },
+          { "blok": "GG-12", "nama": "Kelg. Ibu Sutrisno" },
+          { "blok": "DD-4", "nama": "Bp. Munif Sri Kuncoro" },
+          { "blok": "BB-11", "nama": "Bp. Tugi" },
+          { "blok": "AA-8", "nama": "Bp. H. Suwarno" },
+          { "blok": "GG-16", "nama": "Kelg. Ibu Rustisih Rahayu" },
+          { "blok": "AA-2B", "nama": "Bp. H. Bambang Prastistho" },
+          { "blok": "DD-2", "nama": "Bp. Agustinus Bambang P" },
+          { "blok": "BB-17", "nama": "Kelg. Bp. Cornelius/Sdri. Lina" },
+          { "blok": "FF-10", "nama": "Bp. Bangun Baramantya" },
+          { "blok": "FF-18/19", "nama": "Bp. Rio Kurnia Fortian" },
+          { "blok": "FF-8", "nama": "Bp. Iman" },
+          { "blok": "DD-6", "nama": "Bp. Andi Prayitno" },
+          { "blok": "BB-12", "nama": "Bp. H. Bambang Eko Trihadi" },
+          { "blok": "FF-7", "nama": "Bp. Aries Siswondo" },
+          { "blok": "CC-17", "nama": "Kelg. Ibu Maryati" },
+          { "blok": "GG-8", "nama": "Sdr. Riyan" },
+          { "blok": "DD-21", "nama": "Bp. Nugroho Joko S" },
+          { "blok": "BB-1/2", "nama": "Ibu. Hendrato" },
+          { "blok": "EE-10", "nama": "Bp. Bagus" },
+          { "blok": "DD-19", "nama": "Bp. Ade Setyanto" },
+          { "blok": "AA-16", "nama": "Bp. H. Sugeng W" },
+          { "blok": "EE-15A", "nama": "Bp. H. Ahmad Zubaidi" },
+          { "blok": "CC-8", "nama": "Ibu Titien Saraswati" },
+          { "blok": "DD-1", "nama": "Bp. Yulianto" },
+          { "blok": "CC-18", "nama": "Bp. Sukamto" },
+          { "blok": "AA-1", "nama": "Ibu Herlin" }
+        ],
+        "3": [
+          { "blok": "CC-16", "nama": "Bp. Deddy Christa P" },
+          { "blok": "BB-18", "nama": "Bp. Herlambang" },
+          { "blok": "FF-3", "nama": "Bp. Ridwan" },
+          { "blok": "EE-6", "nama": "Bp. Sulistyo" },
+          { "blok": "FF-9", "nama": "Bp. Setya Widodo" },
+          { "blok": "EE-17", "nama": "Bp. H. Tunggul Yogi Hernowo" },
+          { "blok": "CC-7", "nama": "Bp. Yosef Suryo Putro" },
+          { "blok": "DD-14/15", "nama": "Bp. Gatot Karyono" },
+          { "blok": "CC-1/2", "nama": "Bp. Atmadi" },
+          { "blok": "AA-18", "nama": "Sdr. Benjamin" },
+          { "blok": "DD-3", "nama": "Bp Jati Iswardoyo" },
+          { "blok": "BB-6", "nama": "Bp. Helmi" },
+          { "blok": "EE-8", "nama": "Bp. Prabowo Prapto" },
+          { "blok": "EE-5", "nama": "Ibu Hj. Titi M.Adhisupo/Bp. Andrie" },
+          { "blok": "GG-11", "nama": "Ibu Hj. Suroto" },
+          { "blok": "DD-18", "nama": "Bp. Agung" },
+          { "blok": "BB-8", "nama": "Bp. Wira Mandiri B" },
+          { "blok": "EE-12", "nama": "Ibu Christina Ratnawati" },
+          { "blok": "GG-18", "nama": "Ibu Joko Kembang" },
+          { "blok": "AA-14/15", "nama": "Bp. Dhani" },
+          { "blok": "DD-12A", "nama": "Bp. H. Fatchurohman" },
+          { "blok": "FF-11", "nama": "Bp. Wiwid Fatchurohman" },
+          { "blok": "EE-7", "nama": "Bp. Khalis Noviandi Kuncorojati" },
+          { "blok": "EE-5", "nama": "Bp. Panca Ari Wibowo" },
+          { "blok": "AA-7", "nama": "Bp. Ikin mutaqin" },
+          { "blok": "EE-19", "nama": "Bp. Waluyo Wibowo" },
+          { "blok": "CC-9", "nama": "Bp. H. Ary Sriyanto" },
+          { "blok": "CC-10", "nama": "Bp. H. Basutanaya Anta" },
+          { "blok": "CC-14", "nama": "Bp. Bambang Hendarto" },
+          { "blok": "AA-12A", "nama": "Ibu Hj. Sumardijono" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'ronda_rw63_master_v1';
+    const BULAN_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    // State
+    let config = loadConfig();
+    const now = new Date();
+    let currentMonth = now.getMonth(); // 0..11
+    let currentYear = now.getFullYear();
+    let activeEditorTab = 'c1';
+    let draftConfig = null;
+    let resetConfirmArmed = false;
+
+    // Helpers
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.cycles && parsed.cycles['1'] && parsed.cycles['2'] && parsed.cycles['3']) {
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('Gagal memuat data lokal, menggunakan default:', e);
+      }
+      return deepClone(DEFAULT_CONFIG);
+    }
+
+    function isCustomDataActive() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) !== null;
+      } catch {
+        return false;
+      }
+    }
+
+    function isLeapYear(year) {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    }
+
+    function getDaysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function getCycleNumber(monthIndex) {
+      // 0(Jan),3(Apr),6(Jul),9(Okt) -> 1
+      // 1(Feb),4(Mei),7(Agu),10(Nov) -> 2
+      // 2(Mar),5(Jun),8(Sep),11(Des) -> 3
+      return (monthIndex % 3) + 1;
+    }
+
+    function formatTanggalID(day, monthIndex, year) {
+      const dd = String(day).padStart(2, '0');
+      const mm = String(monthIndex + 1).padStart(2, '0');
+      return `${dd}-${mm}-${year}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, duration = 3000) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      el.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0');
+        el.classList.remove('translate-y-0', 'opacity-100');
+      }, duration);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    }
+
+    // Core schedule generator
+    function generateMonthlySchedule(year, monthIndex) {
+      const daysCount = getDaysInMonth(year, monthIndex);
+      const cycleNum = String(getCycleNumber(monthIndex));
+      const cycleArr = config.cycles[cycleNum];
+      const leap = isLeapYear(year);
+      const rows = [];
+
+      for (let d = 1; d <= daysCount; d++) {
+        const dt = new Date(year, monthIndex, d);
+        const dayOfWeek = dt.getDay();
+        const hari = HARI_ID[dayOfWeek];
+        let entry;
+        let isSpecial31 = false;
+        let isLeap29 = false;
+
+        if (d === 31) {
+          entry = config.slot31;
+          isSpecial31 = true;
+        } else {
+          entry = cycleArr[d - 1] || { blok: '-', nama: '-' };
+          if (monthIndex === 1 && d === 29 && leap) {
+            isLeap29 = true;
+          }
+        }
+
+        rows.push({
+          no: d,
+          tanggal: formatTanggalID(d, monthIndex, year),
+          hari,
+          dayOfWeek,
+          nama: entry.nama,
+          blok: entry.blok,
+          isSpecial31,
+          isLeap29
+        });
+      }
+
+      return { year, monthIndex, monthName: BULAN_ID[monthIndex], daysCount, cycleNum, leap, rows };
+    }
+
+    // Build A4 Landscape HTML
+    function buildPaperHTML(data) {
+      const leftRows = data.rows.slice(0, 15);
+      const rightRows = data.rows.slice(15);
+
+      function renderRow(r) {
+        if (!r) {
+          return `<tr class="row-empty">
+            <td class="col-no">-</td>
+            <td class="col-tgl">-</td>
+            <td class="col-hari">-</td>
+            <td class="col-nama">&nbsp;</td>
+            <td class="col-blok">-</td>
+          </tr>`;
+        }
+        const rowClasses = [];
+        if (r.isLeap29) rowClasses.push('row-leap29');
+        else if (r.isSpecial31) rowClasses.push('row-special31');
+        else if (r.dayOfWeek === 0 || r.dayOfWeek === 6) rowClasses.push('row-weekend');
+
+        const hariClass = r.dayOfWeek === 0 ? 'hari-minggu' : (r.dayOfWeek === 6 ? 'hari-sabtu' : '');
+        const leapTag = r.isLeap29 ? ' <span style="font-size:9px;color:#92400e;">(Kabisat)</span>' : '';
+
+        return `<tr class="${rowClasses.join(' ')}">
+          <td class="col-no">${r.no}</td>
+          <td class="col-tgl">${r.tanggal}</td>
+          <td class="col-hari ${hariClass}">${r.hari}</td>
+          <td class="col-nama">${escapeHtml(r.nama)}${leapTag}</td>
+          <td class="col-blok">${escapeHtml(r.blok)}</td>
+        </tr>`;
+      }
+
+      const maxRight = Math.max(15, rightRows.length);
+      let leftBody = '';
+      for (let i = 0; i < 15; i++) leftBody += renderRow(leftRows[i]);
+      if (maxRight === 16) leftBody += renderRow(null);
+
+      let rightBody = '';
+      for (let i = 0; i < maxRight; i++) rightBody += renderRow(rightRows[i] || null);
+
+      const notesHtml = (config.catatan || [])
+        .filter(line => line.trim() !== '')
+        .map(line => `<li>${escapeHtml(line)}</li>`)
+        .join('');
+
+      const leapBadge = (data.monthIndex === 1 && data.leap)
+        ? ' &bull; Tahun Kabisat (29 Hari)'
+        : '';
+
+      return `
+        <div class="paper-header">
+          <div class="paper-title-wrap">
+            <h2>${escapeHtml(config.judul)}</h2>
+            <div class="paper-sub">${escapeHtml(config.subjudul)}${leapBadge}</div>
+          </div>
+          <div class="paper-period-box">
+            <div class="lbl">Periode Bulan</div>
+            <div class="val">${data.monthName.toUpperCase()} ${data.year}</div>
+          </div>
+        </div>
+
+        <div class="paper-grid">
+          <table class="jadwal-table">
+            <thead>
+              <tr>
+                <th class="col-no">No</th>
+                <th class="col-tgl">Tanggal</th>
+                <th class="col-hari">Hari</th>
+                <th class="col-nama" style="text-align:center;">Nama</th>
+                <th class="col-blok">Blok</th>
+              </tr>
+            </thead>
+            <tbody>${leftBody}</tbody>
+          </table>
+
+          <table class="jadwal-table">
+            <thead>
+              <tr>
+                <th class="col-no">No</th>
+                <th class="col-tgl">Tanggal</th>
+                <th class="col-hari">Hari</th>
+                <th class="col-nama" style="text-align:center;">Nama</th>
+                <th class="col-blok">Blok</th>
+              </tr>
+            </thead>
+            <tbody>${rightBody}</tbody>
+          </table>
+        </div>
+
+        <div class="paper-notes">
+          <div class="paper-notes-title">Ketentuan &amp; Tata Tertib Ronda RW 63:</div>
+          <ul>${notesHtml}</ul>
+        </div>
+
+        <div class="paper-footer">
+          <span>Siklus Kuartalan ${data.cycleNum} &bull; Total ${data.daysCount} Hari (${data.monthName} ${data.year})</span>
+          <span>Digenerate otomatis &bull; RW 63 PCGP &bull; by fatur62</span>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById('selectMonth').value = String(currentMonth);
+      document.getElementById('inputYear').value = String(currentYear);
+
+      const data = generateMonthlySchedule(currentYear, currentMonth);
+      document.getElementById('schedulePaper').innerHTML = buildPaperHTML(data);
+
+      // Status strip
+      const strip = document.getElementById('statusStrip');
+      const cycleMonthsMap = {
+        '1': 'Jan, Apr, Jul, Okt',
+        '2': 'Feb, Mei, Agu, Nov',
+        '3': 'Mar, Jun, Sep, Des'
+      };
+
+      const pills = [];
+      pills.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#9cb8ad]">Periode: <strong class="text-emerald-50">${data.monthName} ${data.year}</strong> (${data.daysCount} hari)</span>`);
+      pills.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#9cb8ad]">Siklus <strong class="text-emerald-50">${data.cycleNum}</strong> (${cycleMonthsMap[data.cycleNum]})</span>`);
+
+      if (data.leap) {
+        const s29 = config.cycles['2'][28];
+        pills.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/50 text-[#f3d778]">&#10024; Tahun Kabisat ${data.year}: 29 Feb otomatis diisi <strong class="text-white">${escapeHtml(s29.nama)} (${escapeHtml(s29.blok)})</strong> &rarr; pas 4&times;/tahun</span>`);
+      } else {
+        let nextLeap = data.year + 1;
+        while (!isLeapYear(nextLeap)) nextLeap++;
+        pills.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#9cb8ad]">Tahun Biasa (Feb 28 hari &bull; Kabisat berikutnya: <strong class="text-emerald-50">${nextLeap}</strong>)</span>`);
+      }
+
+      if (currentYear === now.getFullYear() && currentMonth === now.getMonth()) {
+        const todayRow = data.rows[now.getDate() - 1];
+        if (todayRow) {
+          pills.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-emerald-200">&#128197; Hari Ini (${todayRow.tanggal}): <strong class="text-white">${escapeHtml(todayRow.nama)} (${escapeHtml(todayRow.blok)})</strong></span>`);
+        }
+      }
+
+      strip.innerHTML = pills.join('');
+
+      document.getElementById('customDataTag').textContent = isCustomDataActive()
+        ? '● Menggunakan Data Editan Lokal'
+        : '● Menggunakan Data Master Bawaan';
+
+      if (document.getElementById('searchInput').value.trim()) {
+        runYearlySearch();
+      }
+    }
+
+    // Search resident schedule for the whole selected year
+    function runYearlySearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      const btnClear = document.getElementById('btnClearSearch');
+
+      if (!q) {
+        box.classList.add('hidden');
+        btnClear.classList.add('hidden');
+        return;
+      }
+
+      btnClear.classList.remove('hidden');
+      const foundMap = new Map();
+
+      for (let m = 0; m < 12; m++) {
+        const sch = generateMonthlySchedule(currentYear, m);
+        for (const r of sch.rows) {
+          if (r.nama.toLowerCase().includes(q) || r.blok.toLowerCase().includes(q)) {
+            const key = `${r.blok}__${r.nama}`;
+            if (!foundMap.has(key)) {
+              foundMap.set(key, { blok: r.blok, nama: r.nama, dates: [] });
+            }
+            foundMap.get(key).dates.push({
+              label: `${r.no} ${BULAN_ID[m].slice(0, 3)} (${r.hari.slice(0, 3)})`,
+              isLeap29: r.isLeap29
+            });
+          }
+        }
+      }
+
+      if (foundMap.size === 0) {
+        box.innerHTML = `<div class="text-[#9cb8ad]">Tidak ditemukan warga/blok dengan kata kunci "<strong class="text-white">${escapeHtml(q)}</strong>" di tahun ${currentYear}.</div>`;
+      } else {
+        let html = `<div class="text-[#f3d778] font-bold text-xs sm:text-sm">Jadwal Tahun ${currentYear} (${isLeapYear(currentYear) ? 'Tahun Kabisat' : 'Tahun Biasa'}):</div>`;
+        for (const item of foundMap.values()) {
+          const tags = item.dates.map(d =>
+            d.isLeap29
+              ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#d4af37]/20 border border-[#d4af37]/60 text-[#f3d778]">${d.label} ★</span>`
+              : `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-200">${d.label}</span>`
+          ).join('');
+          html += `<div class="py-2 border-t border-white/10 flex flex-wrap justify-between items-center gap-2">
+            <div><strong class="text-emerald-50">${escapeHtml(item.nama)}</strong> <span class="text-[#f3d778] font-semibold">[${escapeHtml(item.blok)}]</span> &mdash; <strong class="text-emerald-300">${item.dates.length}&times;</strong> setahun</div>
+            <div class="flex flex-wrap gap-1.5">${tags}</div>
+          </div>`;
+        }
+        box.innerHTML = html;
+      }
+      box.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // HD EXPORT ENGINE (FIXED A4 LANDSCAPE STAGE FOR CRISP MOBILE JPG & PDF)
+    // =========================================================================
+    async function renderHDCanvas() {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('Library html2canvas belum termuat. Pastikan perangkat terhubung ke internet.');
+      }
+      const data = generateMonthlySchedule(currentYear, currentMonth);
+      const stage = document.getElementById('hdExportStage');
+      stage.innerHTML = `<div class="schedule-paper" style="width:1080px;box-shadow:none;border-radius:0;">${buildPaperHTML(data)}</div>`;
+      const target = stage.firstElementChild;
+
+      await document.fonts.ready;
+      const canvas = await html2canvas(target, {
+        scale: 2.5,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: 1120
+      });
+      stage.innerHTML = '';
+      return { canvas, data };
+    }
+
+    function getExportFilename(data, ext) {
+      return `Jadwal_Konsumsi_Ronda_RW63_${data.monthName}_${data.year}.${ext}`;
+    }
+
+    async function handleDownloadJpg() {
+      const btn = document.getElementById('btnDownloadJpg');
+      btn.disabled = true;
+      showToast('Menyiapkan gambar JPG HD...');
+      try {
+        const { canvas, data } = await renderHDCanvas();
+        const url = canvas.toDataURL('image/jpeg', 0.95);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getExportFilename(data, 'jpg');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Berhasil simpan ${getExportFilename(data, 'jpg')}`);
+      } catch (err) {
+        showToast(err.message || 'Gagal membuat JPG.', 4000);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleDownloadPdf() {
+      const btn = document.getElementById('btnDownloadPdf');
+      btn.disabled = true;
+      showToast('Menyiapkan dokumen PDF A4 Landscape...');
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('Library jsPDF belum termuat. Pastikan perangkat terhubung ke internet.');
+        }
+        const { canvas, data } = await renderHDCanvas();
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 7;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+        const renderW = canvas.width * ratio;
+        const renderH = canvas.height * ratio;
+        const offsetX = (pageW - renderW) / 2;
+        const offsetY = (pageH - renderH) / 2;
+
+        pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH, undefined, 'FAST');
+        pdf.save(getExportFilename(data, 'pdf'));
+        showToast(`Berhasil simpan ${getExportFilename(data, 'pdf')}`);
+      } catch (err) {
+        showToast(err.message || 'Gagal membuat PDF.', 4000);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleShareWaImage() {
+      const btn = document.getElementById('btnShareWaImg');
+      btn.disabled = true;
+      showToast('Menyiapkan JPG untuk dibagikan ke GWA...');
+      try {
+        const { canvas, data } = await renderHDCanvas();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+        const filename = getExportFilename(data, 'jpg');
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+
+        const shareText = `Assalamu'alaikum wr. wb. Bapak/Ibu Warga RW 63, berikut kami sampaikan Jadwal Konsumsi Ronda bulan *${data.monthName} ${data.year}*. Terima kasih.`;
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `Jadwal Konsumsi Ronda RW 63 — ${data.monthName} ${data.year}`,
+            text: shareText,
+            files: [file]
+          });
+          showToast('Berhasil membuka menu Share!');
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Browser tidak mendukung share file langsung — JPG sudah diunduh, silakan kirim ke GWA!', 4500);
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast(err.message || 'Gagal membagikan gambar.', 4000);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function handleShareWaText() {
+      const data = generateMonthlySchedule(currentYear, currentMonth);
+      let lines = [
+        `*${config.judul}*`,
+        `Periode: *${data.monthName} ${data.year}*${data.monthIndex === 1 && data.leap ? ' (Tahun Kabisat)' : ''}`,
+        `_${config.subjudul}_`,
+        `────────────────────`
+      ];
+      for (const r of data.rows) {
+        lines.push(`${String(r.no).padStart(2, '0')}. ${r.hari.slice(0, 3)}, ${r.no} ${data.monthName.slice(0, 3)} — *${r.nama}* (${r.blok})`);
+      }
+      lines.push(`────────────────────`);
+      lines.push(`_Mohon perhatian & kerja samanya. Matur nuwun._`);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    // =========================================================================
+    // MODAL HELPERS & EDITOR (90 SLOTS + TGL 31 + NOTES + BACKUP/GITHUB)
+    // =========================================================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openEditorModal() {
+      draftConfig = deepClone(config);
+      activeEditorTab = 'c1';
+      resetConfirmArmed = false;
+      document.getElementById('btnResetDefault').textContent = 'Reset Data Awal';
+      renderEditorTabs();
+      renderEditorTabContent();
+      openModal('editorModal');
+    }
+
+    function renderEditorTabs() {
+      document.querySelectorAll('#editorTabs .tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === activeEditorTab;
+        btn.className = active
+          ? 'tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition bg-[#d4af37]/20 border-[#d4af37] text-[#f3d778]'
+          : 'tab-btn px-3 py-2 rounded-lg text-xs font-semibold border transition bg-white/5 border-white/10 text-[#9cb8ad] hover:bg-white/10';
+      });
+    }
+
+    function captureCurrentEditorInputs() {
+      if (!draftConfig) return;
+      if (activeEditorTab === 'c1' || activeEditorTab === 'c2' || activeEditorTab === 'c3') {
+        const key = activeEditorTab.slice(1);
+        const rows = document.querySelectorAll('#editorContent .editor-row');
+        rows.forEach((row, idx) => {
+          const blokIn = row.querySelector('.in-blok');
+          const namaIn = row.querySelector('.in-nama');
+          if (blokIn && namaIn && draftConfig.cycles[key][idx]) {
+            draftConfig.cycles[key][idx].blok = blokIn.value.trim();
+            draftConfig.cycles[key][idx].nama = namaIn.value.trim();
+          }
+        });
+      } else if (activeEditorTab === 'meta') {
+        const j = document.getElementById('edJudul');
+        const s = document.getElementById('edSubjudul');
+        const b31 = document.getElementById('edBlok31');
+        const n31 = document.getElementById('edNama31');
+        const cat = document.getElementById('edCatatan');
+        if (j) draftConfig.judul = j.value.trim();
+        if (s) draftConfig.subjudul = s.value.trim();
+        if (b31) draftConfig.slot31.blok = b31.value.trim();
+        if (n31) draftConfig.slot31.nama = n31.value.trim();
+        if (cat) {
+          draftConfig.catatan = cat.value.split('\n').map(x => x.trim()).filter(Boolean);
+        }
+      }
+    }
+
+    function renderEditorTabContent() {
+      const wrap = document.getElementById('editorContent');
+      if (activeEditorTab === 'c1' || activeEditorTab === 'c2' || activeEditorTab === 'c3') {
+        const key = activeEditorTab.slice(1);
+        const list = draftConfig.cycles[key];
+        let html = '<div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">';
+        list.forEach((item, idx) => {
+          const tgl = idx + 1;
+          const isLeapSlot = (key === '2' && tgl === 29);
+          html += `<div class="editor-row grid grid-cols-[54px_86px_1fr] sm:grid-cols-[60px_100px_1fr] gap-2 items-center p-2 rounded-xl border ${isLeapSlot ? 'bg-[#d4af37]/10 border-[#d4af37]/60' : 'bg-white/[0.03] border-white/10'}">
+            <span class="text-xs font-bold text-[#f3d778] text-center" title="${isLeapSlot ? 'Slot Khusus Tahun Kabisat (29 Feb)' : 'Tanggal ' + tgl}">Tgl ${tgl}${isLeapSlot ? ' ★' : ''}</span>
+            <input class="in-blok w-full bg-[#071510] border border-white/15 text-white rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(item.blok)}" placeholder="Blok" />
+            <input class="in-nama w-full bg-[#071510] border border-white/15 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(item.nama)}" placeholder="Nama Warga" />
+          </div>`;
+        });
+        html += '</div>';
+        if (key === '2') {
+          html += `<div class="text-xs text-[#f3d778] mt-2">★ Tanggal 29 Siklus 2 otomatis masuk pada <strong>29 Februari setiap Tahun Kabisat</strong> (saat ini: <strong>${escapeHtml(list[28].nama)} / ${escapeHtml(list[28].blok)}</strong>).</div>`;
+        }
+        wrap.innerHTML = html;
+      } else if (activeEditorTab === 'meta') {
+        wrap.innerHTML = `
+          <div class="space-y-3">
+            <label class="block space-y-1">
+              <span class="text-xs text-[#f3d778] font-semibold">Judul Jadwal:</span>
+              <input id="edJudul" class="w-full bg-[#081812] border border-[#d4af37]/35 text-emerald-50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(draftConfig.judul)}" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs text-[#f3d778] font-semibold">Subjudul / Alamat RW:</span>
+              <input id="edSubjudul" class="w-full bg-[#081812] border border-[#d4af37]/35 text-emerald-50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(draftConfig.subjudul)}" />
+            </label>
+            <div class="grid grid-cols-[120px_1fr] gap-2.5">
+              <label class="block space-y-1">
+                <span class="text-xs text-[#f3d778] font-semibold">Blok Tgl 31:</span>
+                <input id="edBlok31" class="w-full bg-[#081812] border border-[#d4af37]/35 text-emerald-50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(draftConfig.slot31.blok)}" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs text-[#f3d778] font-semibold">Pengisi Khusus Tanggal 31:</span>
+                <input id="edNama31" class="w-full bg-[#081812] border border-[#d4af37]/35 text-emerald-50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400" type="text" value="${escapeHtml(draftConfig.slot31.nama)}" />
+              </label>
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs text-[#f3d778] font-semibold">Tata Tertib Ronda (1 poin per baris):</span>
+              <textarea id="edCatatan" rows="6" class="w-full bg-[#081812] border border-[#d4af37]/35 text-emerald-50 rounded-xl p-3 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-emerald-400">${escapeHtml((draftConfig.catatan || []).join('\n'))}</textarea>
+            </label>
+          </div>
+        `;
+      } else if (activeEditorTab === 'backup') {
+        wrap.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-[#9cb8ad]">
+              Gunakan fitur ini untuk mencadangkan data warga hasil editan, memindahkan ke HP lain, atau menyalin kode master ke file <code class="text-[#f3d778]">index.html</code> di GitHub.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#d4af37] to-[#b88f1e] text-[#081510] hover:brightness-110 transition" id="btnExportJson" type="button">&#11015; Download Backup JSON</button>
+              <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#d4af37]/10 hover:bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f3d778] transition" id="btnImportJsonTrigger" type="button">&#11014; Import Backup JSON</button>
+              <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 text-[#04150f] hover:brightness-110 transition" id="btnCopyMasterCode" type="button">&#128203; Salin Kode DEFAULT_CONFIG (untuk GitHub)</button>
+              <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnExportJson').onclick = () => {
+          const blob = new Blob([JSON.stringify(draftConfig, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Master_Data_Ronda_RW63_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File Backup JSON berhasil diunduh!');
+        };
+
+        document.getElementById('btnImportJsonTrigger').onclick = () => {
+          document.getElementById('importJsonFile').click();
+        };
+
+        document.getElementById('importJsonFile').onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed.cycles || !parsed.cycles['1'] || !parsed.cycles['2'] || !parsed.cycles['3']) {
+                throw new Error('Format JSON tidak sesuai.');
+              }
+              draftConfig = parsed;
+              showToast('Backup JSON dimuat! Klik Simpan Perubahan untuk menerapkan.');
+            } catch (err) {
+              showToast('Gagal membaca JSON: ' + err.message, 4000);
+            }
+          };
+          reader.readAsText(file);
+        };
+
+        document.getElementById('btnCopyMasterCode').onclick = () => {
+          const code = `const DEFAULT_CONFIG = ${JSON.stringify(draftConfig, null, 2)};`;
+          if (copyTextSafe(code)) {
+            showToast('Kode DEFAULT_CONFIG disalin! Tinggal paste ke index.html di GitHub.');
+          } else {
+            showToast('Gagal menyalin otomatis. Silakan gunakan Download Backup JSON.', 4000);
+          }
+        };
+      }
+    }
+
+    // Event bindings
+    document.getElementById('selectMonth').addEventListener('change', (e) => {
+      currentMonth = parseInt(e.target.value, 10);
+      renderAll();
+    });
+
+    document.getElementById('inputYear').addEventListener('change', (e) => {
+      let y = parseInt(e.target.value, 10);
+      if (isNaN(y) || y < 2020) y = 2020;
+      if (y > 2099) y = 2099;
+      currentYear = y;
+      renderAll();
+    });
+
+    document.getElementById('btnPrevMonth').addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderAll();
+    });
+
+    document.getElementById('btnNextMonth').addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderAll();
+    });
+
+    document.getElementById('btnThisMonth').addEventListener('click', () => {
+      const d = new Date();
+      currentMonth = d.getMonth();
+      currentYear = d.getFullYear();
+      renderAll();
+    });
+
+    document.getElementById('btnNextMonthQuick').addEventListener('click', () => {
+      const d = new Date();
+      let m = d.getMonth() + 1;
+      let y = d.getFullYear();
+      if (m > 11) { m = 0; y++; }
+      currentMonth = m;
+      currentYear = y;
+      renderAll();
+    });
+
+    document.getElementById('btnDownloadJpg').addEventListener('click', handleDownloadJpg);
+    document.getElementById('btnDownloadPdf').addEventListener('click', handleDownloadPdf);
+    document.getElementById('btnShareWaImg').addEventListener('click', handleShareWaImage);
+    document.getElementById('btnShareWaText').addEventListener('click', handleShareWaText);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.getElementById('searchInput').addEventListener('input', runYearlySearch);
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      runYearlySearch();
+    });
+
+    document.getElementById('btnOpenEditor').addEventListener('click', openEditorModal);
+    document.getElementById('btnOpenReadme').addEventListener('click', () => openModal('readmeModal'));
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(modal.id);
+      });
+    });
+
+    document.querySelectorAll('#editorTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        captureCurrentEditorInputs();
+        activeEditorTab = btn.dataset.tab;
+        renderEditorTabs();
+        renderEditorTabContent();
+      });
+    });
+
+    document.getElementById('btnSaveEditor').addEventListener('click', () => {
+      captureCurrentEditorInputs();
+      config = deepClone(draftConfig);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {
+        console.warn('localStorage tidak tersedia:', e);
+      }
+      closeModal('editorModal');
+      renderAll();
+      showToast('Data warga & pengaturan berhasil disimpan!');
+    });
+
+    document.getElementById('btnResetDefault').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.textContent = 'Klik Lagi utk Konfirmasi Reset!';
+        showToast('Klik tombol Reset sekali lagi untuk mengembalikan data awal.', 3200);
+        setTimeout(() => {
+          resetConfirmArmed = false;
+          btn.textContent = 'Reset Data Awal';
+        }, 4000);
+        return;
+      }
+      resetConfirmArmed = false;
+      btn.textContent = 'Reset Data Awal';
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      config = deepClone(DEFAULT_CONFIG);
+      draftConfig = deepClone(DEFAULT_CONFIG);
+      renderEditorTabContent();
+      renderAll();
+      showToast('Data berhasil dikembalikan ke bawaan.');
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
+```
