@@ -455,37 +455,29 @@
       white-space: nowrap;
     }
 
+    table.jadwal-table tbody tr:nth-child(odd) {
+      background: #ffffff;
+    }
+
     table.jadwal-table tbody tr:nth-child(even) {
-      background: #f8fafc;
+      background: #e9f5ee;
     }
 
-    table.jadwal-table tr.row-weekend {
-      background: #fef9c3 !important;
-    }
-
-    table.jadwal-table tr.row-special31 {
-      background: #ecfdf5 !important;
-      font-weight: 700;
-    }
-
-    table.jadwal-table tr.row-leap29 {
-      background: #fef3c7 !important;
+    table.jadwal-table tr.row-special31 td,
+    table.jadwal-table tr.row-leap29 td {
       font-weight: 700;
     }
 
     table.jadwal-table tr.row-empty td {
       color: #94a3b8 !important;
-      background: #fafafa !important;
+      background: #f8fafc !important;
     }
 
-    .col-no { width: 28px; text-align: center; font-weight: 700; color: #374151; }
+    .col-no { width: 28px; text-align: center; font-weight: 700; color: #1f2937; }
     .col-tgl { width: 86px; text-align: center; font-weight: 600; color: #111827; font-variant-numeric: tabular-nums; }
-    .col-hari { width: 62px; text-align: center; font-weight: 600; color: #1f2937; }
+    .col-hari { width: 62px; text-align: center; font-weight: 600; color: #111827; }
     .col-nama { text-align: left; font-weight: 600; color: #111827; }
     .col-blok { width: 72px; text-align: center; font-weight: 700; color: #065f46; }
-
-    td.hari-minggu, .hari-minggu { color: #b91c1c !important; font-weight: 800; }
-    td.hari-sabtu, .hari-sabtu { color: #92400e !important; font-weight: 700; }
 
     /* Signature Block (Matching official RW 63 layout with Stempel & QR) */
     .paper-signatures {
@@ -1572,15 +1564,13 @@ SOFTWARE.</div>
         const rowClasses = [];
         if (r.isLeap29) rowClasses.push('row-leap29');
         else if (r.isSpecial31) rowClasses.push('row-special31');
-        else if (r.dayOfWeek === 0 || r.dayOfWeek === 6) rowClasses.push('row-weekend');
 
-        const hariClass = r.dayOfWeek === 0 ? 'hari-minggu' : (r.dayOfWeek === 6 ? 'hari-sabtu' : '');
-        const leapTag = r.isLeap29 ? ' <span style="font-size:8.5px;color:#92400e;">(Kabisat)</span>' : '';
+        const leapTag = r.isLeap29 ? ' <span style="font-size:8.5px;color:#065f46;font-weight:700;">(Kabisat)</span>' : '';
 
         return `<tr class="${rowClasses.join(' ')}">
           <td class="col-no">${r.no}</td>
           <td class="col-tgl">${r.tanggal}</td>
-          <td class="col-hari ${hariClass}">${r.hari}</td>
+          <td class="col-hari">${r.hari}</td>
           <td class="col-nama">${escapeHtml(r.nama)}${leapTag}</td>
           <td class="col-blok">${escapeHtml(r.blok)}</td>
         </tr>`;
